@@ -1,13 +1,23 @@
-<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6"/>
+      <stop offset="100%" style="stop-color:#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" fill="#0f172a" rx="20"/>
-  <circle cx="64" cy="45" r="25" fill="url(#grad1)"/>
-  <path d="M 30 95 Q 64 110 98 95" stroke="url(#grad1)" stroke-width="8" fill="none" stroke-linecap="round"/>
-  <path d="M 50 25 L 64 10 L 78 25" fill="#ec4899" opacity="0.8"/>
-  <text x="64" y="120" font-size="16" font-weight="bold" fill="#a855f7" text-anchor="middle">PhishGuard</text>
+  <!-- Shield -->
+  <path d="M64 8L16 28v36c0 28.8 20.48 55.68 48 64 27.52-8.32 48-35.2 48-64V28L64 8z" 
+        fill="url(#shieldGrad)" 
+        stroke="#6D28D9" 
+        stroke-width="2"/>
+  <!-- Inner shield highlight -->
+  <path d="M64 18L26 34v28c0 24 17.07 46.4 38 53.33V18z" 
+        fill="rgba(255,255,255,0.1)"/>
+  <!-- Checkmark -->
+  <path d="M54 68l-14-14-6 6 20 20 36-36-6-6-30 30z" 
+        fill="url(#checkGrad)"/>
 </svg>

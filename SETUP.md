@@ -44,6 +44,13 @@ The dashboard automatically opens at `http://localhost:3000`
 4. Select the `extension` folder from the project
 5. The PhishGuard Nexus icon appears in your toolbar
 
+### Step 5a: Load in Microsoft Edge
+1. Open Edge → go to `edge://extensions/`
+2. Enable **Developer mode** (toggle available in left menu or bottom left)
+3. Click **Load unpacked**
+4. Select the `extension` folder from the project
+5. The PhishGuard icon appears in your toolbar
+
 ## 🧪 Testing the System
 
 ### Option 1: Test via Dashboard

@@ -5,7 +5,7 @@ const router = express.Router();
  * POST /api/analyze
  * Analyze email/URL for phishing risk
  */
-router.post('/analyze', (req, res) => {
+router.post('/analyze', async (req, res) => {
   try {
     const { sender, subject, body, urls = [], userContext = {} } = req.body;
 
@@ -16,10 +16,15 @@ router.post('/analyze', (req, res) => {
     }
 
     // Get detector from request (added by server)
-    const { detector, fingerprint, analytics } = req.app.locals;
+    const { detector, fingerprint, analytics, NexusAI } = req.app.locals;
 
     // Analyze email
-    const analysis = detector.analyze(sender, subject, body, urls, userContext);
+    let analysis;
+    if (req.body.useNexus) {
+      analysis = await NexusAI.analyzeEmail(sender, subject, body);
+    } else {
+      analysis = detector.analyze(sender, subject, body, urls, userContext);
+    }
 
     // Generate signature
     const signature = detector.generateSignature(sender, subject, body);
@@ -29,12 +34,12 @@ router.post('/analyze', (req, res) => {
     if (analysis.verdict === 'phishing' || analysis.verdict === 'suspicious') {
       const threat = { sender, subject, body, urls, indicators: analysis.indicators };
       fingerprint.registerThreat(threat, analysis.riskScore, analysis.verdict);
-      
+
       // Deploy honeypot for high-risk threats
       if (analysis.riskScore >= 60) {
         const { honeypot } = req.app.locals;
         const honeypotId = honeypot.deployHoneypot(threat, signature);
-        
+
         // Emit honeypot activity to connected clients
         req.app.io.emit('honeypot-deployed', {
           id: honeypotId,
@@ -54,18 +59,20 @@ router.post('/analyze', (req, res) => {
       subject,
       riskScore: analysis.riskScore,
       verdict: analysis.verdict,
-      indicators: analysis.indicators,
-      isKnownThreat
+      indicators: analysis.indicators || analysis.threatIndicators,
+      isKnownThreat,
+      nexusAnalysis: analysis.analysis
     });
 
     return res.json({
       success: true,
       riskScore: analysis.riskScore,
       verdict: analysis.verdict,
-      indicators: analysis.indicators,
+      indicators: analysis.indicators || analysis.threatIndicators,
       scores: analysis.scores,
       isKnownThreat,
-      signature
+      signature,
+      nexusAnalysis: analysis.analysis
     });
   } catch (error) {
     console.error('Analysis error:', error);
@@ -87,7 +94,7 @@ router.post('/report-threat', (req, res) => {
 
     const { fingerprint } = req.app.locals;
     const threat = { sender, subject, body, urls };
-    
+
     // Register as confirmed threat
     fingerprint.registerThreat(threat, 90, 'phishing');
 

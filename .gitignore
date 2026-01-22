@@ -198,3 +198,16 @@ credentials.json
 # User data (for testing)
 user-data/
 test-users/
+
+# ============================================
+# PYTHON
+# ============================================
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+__pycache__/
+*.py[cod]
+*$py.class

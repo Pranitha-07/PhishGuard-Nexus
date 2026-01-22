@@ -11,6 +11,8 @@ const { logger, generateMockEmail, getMockLocationFromEmail } = require('./utils
 const analysisRoutes = require('./routes/analysis');
 const campaignRoutes = require('./routes/campaigns');
 const honeypotRoutes = require('./routes/honeypot');
+const db = require('./utils/db');
+const NexusAI = require('./ai/nexus');
 
 // Initialize Express app and Socket.io
 const app = express();
@@ -37,7 +39,9 @@ app.locals = {
   fingerprint,
   analytics,
   honeypot,
-  threatList: new Map(),
+  NexusAI,
+  db,
+  threatList: new Map(), // Keep in-memory for fast lookups, but sync to DB
   userStats: new Map()
 };
 
@@ -113,17 +117,22 @@ app.get('/api/stats', (req, res) => {
  * POST /api/test/analyze-sample
  * Analyze sample phishing email (for testing)
  */
-app.post('/api/test/analyze-sample', (req, res) => {
+app.post('/api/test/analyze-sample', async (req, res) => {
   try {
-    const { type = 'phishing' } = req.body;
+    const { type = 'phishing', useNexus = false } = req.body;
     const email = generateMockEmail(type);
 
-    const analysis = detector.analyze(
-      email.sender,
-      email.subject,
-      email.body,
-      email.urls
-    );
+    let analysis;
+    if (useNexus) {
+      analysis = await NexusAI.analyzeEmail(email.sender, email.subject, email.body);
+    } else {
+      analysis = detector.analyze(
+        email.sender,
+        email.subject,
+        email.body,
+        email.urls
+      );
+    }
 
     const signature = detector.generateSignature(email.sender, email.subject, email.body);
     const isKnownThreat = fingerprint.checkAgainstDatabase(signature);
@@ -131,7 +140,16 @@ app.post('/api/test/analyze-sample', (req, res) => {
     // Register threat
     if (analysis.verdict === 'phishing' || analysis.verdict === 'suspicious') {
       fingerprint.registerThreat(email, analysis.riskScore, analysis.verdict);
-      analytics.recordThreat(email, analysis.riskScore, analysis.verdict, analysis.indicators);
+      analytics.recordThreat(email, analysis.riskScore, analysis.verdict, analysis.indicators || analysis.threatIndicators);
+
+      // Save to database
+      db.get('threats').push({
+        ...email,
+        signature,
+        riskScore: analysis.riskScore,
+        verdict: analysis.verdict,
+        timestamp: Date.now()
+      }).write();
 
       // Deploy honeypot
       if (analysis.riskScore >= 60) {
@@ -150,9 +168,10 @@ app.post('/api/test/analyze-sample', (req, res) => {
         subject: email.subject,
         riskScore: analysis.riskScore,
         verdict: analysis.verdict,
-        indicators: analysis.indicators,
+        indicators: analysis.indicators || analysis.threatIndicators,
         location: getMockLocationFromEmail(email.sender),
-        isKnownThreat
+        isKnownThreat,
+        nexusAnalysis: analysis.analysis // Include gemini analysis if available
       };
 
       app.locals.threatList.set(signature, threat);
@@ -165,8 +184,9 @@ app.post('/api/test/analyze-sample', (req, res) => {
       analysis: {
         riskScore: analysis.riskScore,
         verdict: analysis.verdict,
-        indicators: analysis.indicators,
-        scores: analysis.scores
+        indicators: analysis.indicators || analysis.threatIndicators,
+        scores: analysis.scores,
+        nexusAnalysis: analysis.analysis
       },
       isKnownThreat,
       signature
@@ -174,6 +194,20 @@ app.post('/api/test/analyze-sample', (req, res) => {
   } catch (error) {
     console.error('Sample analysis error:', error);
     res.status(500).json({ error: 'Analysis failed' });
+  }
+});
+
+/**
+ * POST /api/chat
+ * Chat with Nexus AI
+ */
+app.post('/api/chat', async (req, res) => {
+  try {
+    const { message, context } = req.body;
+    const response = await NexusAI.chatbotResponse(message, context);
+    res.json({ response });
+  } catch (error) {
+    res.status(500).json({ error: 'Chat failed' });
   }
 });
 

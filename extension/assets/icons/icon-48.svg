@@ -1,12 +1,18 @@
-<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6"/>
+      <stop offset="100%" style="stop-color:#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
     </linearGradient>
   </defs>
-  <rect width="48" height="48" fill="#0f172a" rx="8"/>
-  <circle cx="24" cy="18" r="8" fill="url(#grad)"/>
-  <path d="M 12 35 Q 24 40 36 35" stroke="url(#grad)" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M 20 10 L 24 6 L 28 10" fill="#ec4899"/>
+  <path d="M24 3L6 10.5v13.5c0 10.8 7.68 20.88 18 24 10.32-3.12 18-13.2 18-24V10.5L24 3z" 
+        fill="url(#shieldGrad)" 
+        stroke="#6D28D9" 
+        stroke-width="1.5"/>
+  <path d="M20.25 25.5l-5.25-5.25-2.25 2.25 7.5 7.5 13.5-13.5-2.25-2.25-11.25 11.25z" 
+        fill="url(#checkGrad)"/>
 </svg>

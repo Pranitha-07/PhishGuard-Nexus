@@ -1,0 +1,9 @@
+@echo off
+echo Adding files...
+git add .
+echo Committing...
+git commit -m "Complete PhishGuard Nexus Update: Backend V2, Dashboard, & Fixed Extension"
+echo Pushing...
+git push
+echo Done.
+pause

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-socketio
+fastapi-socketio
+google-generativeai
+python-dotenv
+tinydb
+pydantic
+aiohttp
+requests
