@@ -547,4 +547,6 @@ if __name__ == "__main__":
     print("\n🛡️  Starting PhishGuard Nexus API Server...")
     print("📚 API Documentation: http://localhost:5000/docs")
     print("📖 ReDoc: http://localhost:5000/redoc\n")
-    uvicorn.run(app, host="127.0.0.1", port=5000)
+    import os
+    port = int(os.getenv("PORT", 5000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
